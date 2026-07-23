@@ -78,6 +78,7 @@ function bindLogin(){
     if(!state._selUser){ toast('Select a user first','warn'); return; }
     const u = DB.users.find(x=>x.id===state._selUser);
     state.user = u;
+    persistUser(u);
     if(u.role==='Admin'||u.role==='Manajer Regional'){ state.store='ALL'; state.invStore='ST01'; }
     else { state.store=u.store||'ST01'; state.invStore=u.store||'ST01'; }
     state.page = u.role==='Kasir' ? 'pos' : (u.role==='Gudang' ? 'inventory' : 'dashboard');
@@ -89,6 +90,13 @@ function bindLogin(){
   const ri=document.getElementById('restore-input');
   document.getElementById('restore-btn').addEventListener('click',()=>ri.click());
   ri.addEventListener('change',e=>{ if(e.target.files[0]) importBackup(e.target.files[0]); });
+}
+
+function persistUser(u){
+  try { localStorage.setItem('kasirku_user', JSON.stringify(u)); } catch(e){}
+}
+function clearPersistedUser(){
+  try { localStorage.removeItem('kasirku_user'); } catch(e){}
 }
 
 function shellView(){
@@ -141,7 +149,7 @@ function shellView(){
 function bindShell(){
   document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{ state.page=b.dataset.nav; state.sidebarOpen=false; render(); }));
   const ss=document.getElementById('store-select'); if(ss) ss.addEventListener('change',e=>{ state.store=e.target.value; renderPage(); });
-  document.getElementById('logout-btn').addEventListener('click',()=>{ state.user=null; state._selUser=null; render(); });
+  document.getElementById('logout-btn').addEventListener('click',()=>{ state.user=null; state._selUser=null; clearPersistedUser(); render(); });
   const mb=document.getElementById('menu-btn'); if(mb) mb.addEventListener('click',()=>{ state.sidebarOpen=!state.sidebarOpen; render(); });
   const ov=document.getElementById('sidebar-overlay'); if(ov) ov.addEventListener('click',()=>{ state.sidebarOpen=false; render(); });
 }
@@ -176,5 +184,17 @@ function renderPage(){
   } catch(e){
     console.log('Server unavailable, using local data');
   }
+  try {
+    const saved = localStorage.getItem('kasirku_user');
+    if (saved) {
+      const u = JSON.parse(saved);
+      if (DB.users.find(x => x.id === u.id)) {
+        state.user = u;
+        if(u.role==='Admin'||u.role==='Manajer Regional'){ state.store='ALL'; state.invStore='ST01'; }
+        else { state.store=u.store||'ST01'; state.invStore=u.store||'ST01'; }
+        state.page = u.role==='Kasir' ? 'pos' : (u.role==='Gudang' ? 'inventory' : 'dashboard');
+      }
+    }
+  } catch(e){}
   render();
 })();

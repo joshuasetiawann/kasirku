@@ -23,7 +23,9 @@ const ROLE_ICON = {
 const DB = { stores:[], products:[], inventory:{}, users:[], transactions:[], movements:[], auditLog:[], seq:{ txn:1000, bon:0, inv:1 } };
 const DEFAULT_STORES = [];
 const DEFAULT_PRODUCTS = [];
-const DEFAULT_USERS = [];
+const DEFAULT_USERS = [
+  { id:'U1', username:'admin', name:'Admin', role:'Admin', store:'ALL' },
+];
 
 const NAV = [
   { id:'dashboard', label:'Dashboard', icon:'grid', roles:['Kasir','Gudang','Manajer Toko','Manajer Regional','Admin'] },
