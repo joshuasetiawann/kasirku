@@ -27,8 +27,8 @@ function loginView(){
       <div class="w-full max-w-md mx-auto relative z-10 space-y-4 fade-in">
         <h2 class="text-2xl font-bold text-slate-800">Sign In</h2>
         <div>
-          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">ID</label>
-          <input id="login-user" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="ID"/>
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Username</label>
+          <input id="login-user" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Username"/>
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Password</label>
@@ -155,6 +155,10 @@ function renderPage(){
     console.log('Data loaded from Supabase');
   } catch(e){
     console.error('Failed to load from server:', e.message);
+  }
+  if (!DB.users.length) {
+    DB.users.push({ id:'U1', username:'admin', name:'Administrator', password:'demo', role:'Admin', store:null });
+    console.log('Fallback: default admin injected');
   }
   try {
     const saved = localStorage.getItem('kasirku_user');
