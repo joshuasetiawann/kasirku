@@ -5,17 +5,6 @@ function render(){
 }
 
 function loginView(){
-  const userCards = DB.users.map((u,i)=>`
-    <button data-user="${u.id}" class="login-user text-left border-2 rounded-xl p-3 hover:border-brand-400 hover:bg-brand-50 transition-all duration-200 card-hover ${state._selUser===u.id?'border-brand-500 bg-brand-50 ring-2 ring-brand-200 ring-offset-2':''} slide-up stagger-${Math.min(i+1,5)}">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm">${ROLE_ICON[u.role]}</div>
-        <div class="min-w-0">
-          <div class="font-semibold text-slate-800 truncate">${esc(u.name)}</div>
-          <div class="text-xs text-slate-500">@${esc(u.username)} · ${esc(u.role)}</div>
-        </div>
-      </div>
-      <div class="text-[11px] text-slate-500 mt-2 leading-snug">${esc(ROLE_DESC[u.role])}</div>
-    </button>`).join('');
   return `
   <div class="min-h-screen grid lg:grid-cols-2">
     <div class="relative bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white p-10 grid-bg flex flex-col justify-between overflow-hidden">
@@ -28,55 +17,42 @@ function loginView(){
         <h1 class="text-4xl font-extrabold leading-tight slide-up">Multi-Branch POS &<br/>Warehouse System</h1>
         <p class="text-emerald-50/90 mt-4 max-w-md slide-up stagger-1">Fast checkout with barcode scanning, Cash & QRIS payment, real-time synced inventory across all stores.</p>
         <div class="mt-8 grid grid-cols-2 gap-3 max-w-md slide-up stagger-2">
-          ${['Scan Barcode < 1s','Cash & QRIS','Sinkron Real-time','Bon & Invoice','Laporan Harian','Multi-Toko'].map(f=>`<div class="bg-white/10 rounded-lg px-3 py-2 text-sm backdrop-blur hover:bg-white/20 transition-colors">${f}</div>`).join('')}
+          ${['Scan Barcode','Cash & QRIS','Real-time Sync','Bon & Invoice','Daily Reports','Multi-Store'].map(f=>`<div class="bg-white/10 rounded-lg px-3 py-2 text-sm backdrop-blur hover:bg-white/20 transition-colors">${f}</div>`).join('')}
         </div>
       </div>
       <div class="relative z-10 text-emerald-100/60 text-xs">v1.0 · Joshua Setiawan · ${dstr()}</div>
     </div>
     <div class="bg-white p-8 lg:p-12 flex items-center relative overflow-hidden">
       <div class="absolute bottom-0 right-0 w-64 h-64 bg-brand-50 rounded-full blur-3xl"></div>
-      <div class="w-full max-w-md mx-auto relative z-10">
-        <h2 class="text-2xl font-bold text-slate-800 fade-in">Sign In</h2>
-        <p class="text-slate-500 text-sm mt-1 fade-in stagger-1">Select a demo account to try modules based on your role.</p>
-        <div class="mt-5 fade-in stagger-2">
-          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Select User</label>
-          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">${userCards}</div>
+      <div class="w-full max-w-md mx-auto relative z-10 space-y-4 fade-in">
+        <h2 class="text-2xl font-bold text-slate-800">Sign In</h2>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Username</label>
+          <input id="login-user" value="admin" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Username"/>
         </div>
-        <div class="mt-4 fade-in stagger-3">
+        <div>
           <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Password</label>
           <input id="login-pass" type="password" value="demo" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Password"/>
         </div>
-        <div id="login-store-hint" class="mt-3 text-xs text-slate-500 fade-in stagger-4"></div>
-        <button id="login-btn" class="mt-5 w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-3 transition-all duration-200 btn-press shadow-[0_4px_12px_rgba(16,185,129,.3)] hover:shadow-[0_6px_20px_rgba(16,185,129,.35)] disabled:opacity-50 fade-in stagger-4">Sign In</button>
-        <div class="mt-4 flex gap-2 fade-in stagger-5">
-          <button id="restore-btn" class="flex-1 border-2 border-dashed border-slate-200 text-slate-500 rounded-xl py-2 text-sm hover:bg-slate-50 hover:border-brand-300 transition-all">Restore Backup</button>
-          <input id="restore-input" type="file" accept=".json" class="hidden"/>
-        </div>
-        <div class="mt-4 text-[11px] text-slate-400 bg-slate-50 rounded-xl p-3 border border-slate-100 fade-in stagger-5">
-          <b class="text-slate-500">Sample barcodes for scanning:</b><br/>
-          HemoHIM <code class="font-mono bg-white px-1 rounded">8991002001017</code> · Vitamin C <code class="font-mono bg-white px-1 rounded">8991002001024</code> · Skincare Set <code class="font-mono bg-white px-1 rounded">8991002001093</code>
-        </div>
+        <div id="login-err" class="text-xs text-rose-600 hidden"></div>
+        <button id="login-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-3 transition-all duration-200 btn-press shadow-[0_4px_12px_rgba(16,185,129,.3)] hover:shadow-[0_6px_20px_rgba(16,185,129,.35)]">Sign In</button>
       </div>
     </div>
   </div>`;
 }
 
 function bindLogin(){
-  state._selUser = state._selUser || null;
-  const updateHint = ()=>{
-    const u = DB.users.find(x=>x.id===state._selUser);
-    const h=document.getElementById('login-store-hint');
-    if(!u){ h.textContent='Select a user above to continue.'; return; }
-    const sn = u.store==='ALL' ? 'All Stores (can switch)' : storeById(u.store).name;
-    h.innerHTML = `Assigned store: <b class="text-slate-700">${esc(sn)}</b>`;
-  };
-  updateHint();
-  document.querySelectorAll('.login-user').forEach(b=>{
-    b.addEventListener('click',()=>{ state._selUser=b.dataset.user; render(); });
-  });
-  document.getElementById('login-btn').addEventListener('click',()=>{
-    if(!state._selUser){ toast('Select a user first','warn'); return; }
-    const u = DB.users.find(x=>x.id===state._selUser);
+  const loginUser = document.getElementById('login-user');
+  const loginPass = document.getElementById('login-pass');
+  const loginErr = document.getElementById('login-err');
+  function attempt(){
+    const username = loginUser.value.trim();
+    const password = loginPass.value.trim();
+    if (!username) { loginErr.textContent = 'Enter your username.'; loginErr.classList.remove('hidden'); return; }
+    const u = DB.users.find(x => x.username === username);
+    if (!u) { loginErr.textContent = 'User not found.'; loginErr.classList.remove('hidden'); return; }
+    if (password !== 'demo') { loginErr.textContent = 'Wrong password. (default: demo)'; loginErr.classList.remove('hidden'); return; }
+    loginErr.classList.add('hidden');
     state.user = u;
     persistUser(u);
     if(u.role==='Admin'||u.role==='Manajer Regional'){ state.store='ALL'; state.invStore='ST01'; }
@@ -86,10 +62,11 @@ function bindLogin(){
     toast('Welcome, '+u.name,'success');
     audit('LOGIN', u.name+' ('+u.role+') logged in');
     render();
-  });
-  const ri=document.getElementById('restore-input');
-  document.getElementById('restore-btn').addEventListener('click',()=>ri.click());
-  ri.addEventListener('change',e=>{ if(e.target.files[0]) importBackup(e.target.files[0]); });
+  }
+  document.getElementById('login-btn').addEventListener('click', attempt);
+  loginUser.addEventListener('keydown', e => { if(e.key==='Enter') loginPass.focus(); });
+  loginPass.addEventListener('keydown', e => { if(e.key==='Enter') attempt(); });
+  setTimeout(() => loginUser.focus(), 50);
 }
 
 function persistUser(u){
