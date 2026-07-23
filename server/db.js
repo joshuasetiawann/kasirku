@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const supabase = require('./supabase');
 
 const DB_PATH = path.join(__dirname, '..', 'data', 'db.json');
 let localDb = null;
