@@ -27,15 +27,16 @@ function loginView(){
       <div class="w-full max-w-md mx-auto relative z-10 space-y-4 fade-in">
         <h2 class="text-2xl font-bold text-slate-800">Sign In</h2>
         <div>
-          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Username</label>
-          <input id="login-user" value="admin" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Username"/>
+          <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">ID</label>
+          <input id="login-user" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="ID"/>
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Password</label>
-          <input id="login-pass" type="password" value="demo" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Password"/>
+          <input id="login-pass" type="password" class="mt-1 w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 focus:border-brand-400 focus:ring-0 outline-none transition-all bg-slate-50 focus:bg-white" placeholder="Password"/>
         </div>
         <div id="login-err" class="text-xs text-rose-600 hidden"></div>
         <button id="login-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-3 transition-all duration-200 btn-press shadow-[0_4px_12px_rgba(16,185,129,.3)] hover:shadow-[0_6px_20px_rgba(16,185,129,.35)]">Sign In</button>
+        <p class="text-xs text-slate-400 text-center pt-2">Contact admin if you don't have an account.</p>
       </div>
     </div>
   </div>`;
@@ -51,7 +52,7 @@ function bindLogin(){
     if (!username) { loginErr.textContent = 'Enter your username.'; loginErr.classList.remove('hidden'); return; }
     const u = DB.users.find(x => x.username === username);
     if (!u) { loginErr.textContent = 'User not found.'; loginErr.classList.remove('hidden'); return; }
-    if (password !== 'demo') { loginErr.textContent = 'Wrong password. (default: demo)'; loginErr.classList.remove('hidden'); return; }
+    if (password !== 'demo') { loginErr.textContent = 'Wrong password.'; loginErr.classList.remove('hidden'); return; }
     loginErr.classList.add('hidden');
     state.user = u;
     persistUser(u);
