@@ -61,12 +61,12 @@ function chartOpts(tickFmt){ return {responsive:true,maintainAspectRatio:false,p
 
 function lineBuilderHTML(prefix){
   return `<div class="bg-slate-50 rounded-xl p-3 space-y-2">
-    <div class="grid grid-cols-12 gap-2">
-      <select id="${prefix}-prod" class="col-span-5 border rounded-lg px-2 py-2 text-sm">${DB.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.sku)})</option>`).join('')}</select>
-      <input id="${prefix}-qty" type="number" min="1" value="1" class="col-span-2 border rounded-lg px-2 py-2 text-sm" placeholder="Qty"/>
-      <input id="${prefix}-batch" class="col-span-2 border rounded-lg px-2 py-2 text-sm" placeholder="Batch"/>
-      <input id="${prefix}-exp" type="date" class="col-span-2 border rounded-lg px-2 py-2 text-sm"/>
-      <button id="${prefix}-add" class="col-span-1 bg-brand-600 text-white rounded-lg text-sm font-bold">+</button>
+    <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+      <select id="${prefix}-prod" class="sm:col-span-5 border rounded-lg px-2 py-2 text-sm">${DB.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${esc(p.sku)})</option>`).join('')}</select>
+      <input id="${prefix}-qty" type="number" min="1" value="1" class="sm:col-span-2 border rounded-lg px-2 py-2 text-sm" placeholder="Qty"/>
+      <input id="${prefix}-batch" class="sm:col-span-2 border rounded-lg px-2 py-2 text-sm" placeholder="Batch"/>
+      <input id="${prefix}-exp" type="date" class="sm:col-span-2 border rounded-lg px-2 py-2 text-sm"/>
+      <button id="${prefix}-add" class="sm:col-span-1 col-span-2 bg-brand-600 text-white rounded-lg text-sm font-bold py-2">+ Add</button>
     </div>
     <div id="${prefix}-lines" class="space-y-1"></div>
   </div>`;
@@ -113,8 +113,8 @@ function showBon(m){
       <div class="flex items-center justify-between"><h3 class="text-lg font-bold text-slate-800">Warehouse Note</h3><button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl transition-colors">x</button></div>
       <div class="mt-3 bg-gradient-to-br from-slate-50 to-amber-50 rounded-2xl p-3 flex justify-center overflow-auto max-h-[60vh] border border-slate-200"><div class="bon-paper shadow-lg rounded-sm text-left">${bonInnerHTML(m)}</div></div>
       <div class="grid grid-cols-2 gap-2 mt-5">
-        <button id="b-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all">Print Note</button>
-        <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-2.5 font-semibold transition-all">Close</button>
+        <button id="b-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all text-sm sm:text-base">Print Note</button>
+        <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-2.5 font-semibold transition-all text-sm sm:text-base">Close</button>
       </div>
     </div>`, 'max-w-3xl');
   document.getElementById('b-print').addEventListener('click',()=>printHTML(`<div class="bon-paper">${bonInnerHTML(m)}</div>`));
@@ -123,21 +123,21 @@ function showBon(m){
 function bonInnerHTML(m){
   const title = m.type==='RECEIPT'?'GOODS RECEIPT NOTE':m.type==='TRANSFER'?'INTER-STORE TRANSFER NOTE':'STOCK ADJUSTMENT NOTE';
   const from = m.type==='RECEIPT'? ('Supplier: '+esc(m.fromLabel)) : ('From Store: '+esc(shortStore(m.fromStore)));
-  const rows = m.items.map(l=>{ const p=prodById(l.pid); return `<tr class="border-b"><td class="py-1.5 px-2 font-mono text-xs">${esc(p.barcode)}</td><td class="px-2">${esc(p.name)}</td><td class="px-2 text-xs">${esc(l.batch||'-')}</td><td class="px-2 text-xs">${esc(l.expiry||'-')}</td><td class="px-2 text-right font-semibold">${l.qty}</td><td class="px-2">${esc(p.unit)}</td></tr>`; }).join('');
+  const rows = m.items.map(l=>{ const p=prodById(l.pid); return `<tr class="border-b"><td class="py-1.5 px-2 font-mono text-xs whitespace-nowrap">${esc(p.barcode)}</td><td class="px-2 whitespace-nowrap">${esc(p.name)}</td><td class="px-2 text-xs whitespace-nowrap">${esc(l.batch||'-')}</td><td class="px-2 text-xs whitespace-nowrap">${esc(l.expiry||'-')}</td><td class="px-2 text-right font-semibold whitespace-nowrap">${l.qty}</td><td class="px-2 whitespace-nowrap">${esc(p.unit)}</td></tr>`; }).join('');
   return `
     <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
       <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">K</div><div><div class="font-extrabold text-lg">Kasirku</div><div class="text-xs text-slate-500">Warehouse Document</div></div></div>
       <div class="text-right"><div class="font-bold text-lg">${title}</div><div class="font-mono text-sm">${esc(m.bonNo)}</div></div>
     </div>
-    <div class="grid grid-cols-2 gap-4 mt-3 text-sm">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 text-sm">
       <div><div class="text-slate-500">Date</div><div class="font-semibold">${dtstr(m.date)}</div></div>
       <div><div class="text-slate-500">Status</div><div>${statusBadge(m.status)}</div></div>
       <div><div class="text-slate-500">${m.type==='ADJUSTMENT'?'Store':'Destination'}</div><div class="font-semibold">${esc(shortStore(m.toStore))}</div></div>
       <div><div class="text-slate-500">${m.type==='ADJUSTMENT'?'Created by':'Origin'}</div><div class="font-semibold">${m.type==='ADJUSTMENT'?esc(m.createdBy):from}</div></div>
     </div>
-    <table class="w-full mt-4 text-sm border"><thead class="bg-slate-100 text-xs uppercase text-slate-600"><tr><th class="py-1.5 px-2 text-left">Barcode</th><th class="px-2 text-left">Product</th><th class="px-2 text-left">Batch</th><th class="px-2 text-left">Exp</th><th class="px-2 text-right">Qty</th><th class="px-2 text-left">Unit</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="overflow-x-auto mt-4"><table class="w-full text-sm border"><thead class="bg-slate-100 text-xs uppercase text-slate-600"><tr><th class="py-1.5 px-2 text-left whitespace-nowrap">Barcode</th><th class="px-2 text-left whitespace-nowrap">Product</th><th class="px-2 text-left whitespace-nowrap">Batch</th><th class="px-2 text-left whitespace-nowrap">Exp</th><th class="px-2 text-right whitespace-nowrap">Qty</th><th class="px-2 text-left whitespace-nowrap">Unit</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${m.reason?`<div class="mt-3 text-sm"><b>Reason/Notes:</b> ${esc(m.reason)}</div>`:''}
-    <div class="grid grid-cols-3 gap-6 mt-8 text-sm">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mt-8 text-sm">
       <div class="text-center"><div class="border-t border-slate-400 pt-1">Received by${m.receivedBy?'<br/><b>'+esc(m.receivedBy)+'</b>':''}</div></div>
       <div class="text-center"><div class="border-t border-slate-400 pt-1">Sent by<br/><b>${esc(m.createdBy)}</b></div></div>
       <div class="text-center"><div class="border-t border-slate-400 pt-1">Approved by</div></div>
@@ -151,9 +151,9 @@ function showReceipt(t){
       <div class="mt-3 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-3 flex justify-center overflow-auto max-h-[55vh] border border-slate-200">
         <div class="receipt-paper shadow-lg rounded-sm"><pre>${esc(buildReceiptText(t))}</pre></div>
       </div>
-      <div class="grid grid-cols-2 gap-2 mt-5">
-        <button id="r-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all">Print (Thermal)</button>
-        <button id="r-new" class="bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-2.5 font-semibold btn-press transition-all">+ New Transaction</button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-5">
+        <button id="r-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all text-sm">Print (Thermal)</button>
+        <button id="r-new" class="bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-2.5 font-semibold btn-press transition-all text-sm">+ New Transaction</button>
       </div>
     </div>`);
   document.getElementById('r-print').addEventListener('click',()=>printHTML(`<div class="receipt-paper"><pre>${esc(buildReceiptText(t))}</pre></div>`));
@@ -198,18 +198,18 @@ function openInvoice(t){
   const render=()=>{
     const sub=t.total; const tax=ppn?Math.round(sub*0.11):0; const grand=sub+tax;
     const invNo=newInvNoPreview();
-    const rows=t.items.map((it,i)=>`<tr class="border-b"><td class="px-2 py-1.5">${i+1}</td><td class="px-2 py-1.5">${esc(it.name)}</td><td class="px-2 py-1.5 text-right">${it.qty}</td><td class="px-2 py-1.5 text-right">${idr(it.unitPrice)}</td><td class="px-2 py-1.5 text-right">${idr(it.line)}</td></tr>`).join('');
+    const rows=t.items.map((it,i)=>`<tr class="border-b"><td class="px-2 py-1.5 whitespace-nowrap">${i+1}</td><td class="px-2 py-1.5 whitespace-nowrap">${esc(it.name)}</td><td class="px-2 py-1.5 text-right whitespace-nowrap">${it.qty}</td><td class="px-2 py-1.5 text-right whitespace-nowrap">${idr(it.unitPrice)}</td><td class="px-2 py-1.5 text-right whitespace-nowrap">${idr(it.line)}</td></tr>`).join('');
     document.getElementById('inv-preview').innerHTML=`
       <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
         <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">K</div><div><div class="font-extrabold text-lg">Kasirku</div><div class="text-xs text-slate-500">${esc(storeById(t.storeId).location)}</div></div></div>
         <div class="text-right"><div class="font-bold text-lg text-brand-700">INVOICE</div><div class="font-mono text-sm">${invNo}</div><div class="text-xs text-slate-500">${dstr(t.date)}</div></div>
       </div>
-      <div class="grid grid-cols-2 gap-4 mt-3 text-sm">
-        <div><div class="text-slate-500 text-xs">Buyer</div><div class="font-semibold">${esc(buyer)}</div></div>
-        <div class="text-right"><div class="text-slate-500 text-xs">Reference Receipt No</div><div class="font-mono">${esc(t.receiptNo)}</div></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 text-sm">
+        <div><div class="text-slate-500 text-xs">Buyer</div><div class="font-semibold break-words">${esc(buyer)}</div></div>
+        <div class="sm:text-right"><div class="text-slate-500 text-xs">Reference Receipt No</div><div class="font-mono">${esc(t.receiptNo)}</div></div>
       </div>
-      <table class="w-full mt-4 text-sm border"><thead class="bg-slate-100 text-xs uppercase text-slate-600"><tr><th class="px-2 py-1.5 text-left">#</th><th class="px-2 py-1.5 text-left">Description</th><th class="px-2 py-1.5 text-right">Qty</th><th class="px-2 py-1.5 text-right">Price</th><th class="px-2 py-1.5 text-right">Total</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="flex justify-end mt-3"><div class="w-64 text-sm">
+      <div class="overflow-x-auto mt-4"><table class="w-full text-sm border"><thead class="bg-slate-100 text-xs uppercase text-slate-600"><tr><th class="px-2 py-1.5 text-left whitespace-nowrap">#</th><th class="px-2 py-1.5 text-left whitespace-nowrap">Description</th><th class="px-2 py-1.5 text-right whitespace-nowrap">Qty</th><th class="px-2 py-1.5 text-right whitespace-nowrap">Price</th><th class="px-2 py-1.5 text-right whitespace-nowrap">Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="flex justify-end mt-3"><div class="w-full sm:w-64 text-sm">
         <div class="flex justify-between py-1"><span>Subtotal</span><span>${idr(sub)}</span></div>
         <div class="flex justify-between py-1"><span>VAT (11%)</span><span>${ppn?idr(tax):'-'}</span></div>
         <div class="flex justify-between py-1 border-t-2 font-bold text-base"><span>GRAND TOTAL</span><span>${idr(grand)}</span></div>
@@ -220,14 +220,14 @@ function openInvoice(t){
   openModal(`
     <div class="p-6">
       <div class="flex items-center justify-between"><h3 class="text-lg font-bold text-slate-800">Invoice (PDF/Print)</h3><button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl transition-colors">x</button></div>
-      <div class="grid grid-cols-2 gap-3 mt-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
         <div><label class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Buyer Name</label><input id="inv-buyer" value="${esc(buyer)}" class="mt-1.5 w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-400 transition-all bg-slate-50 focus:bg-white"/></div>
-        <div class="flex items-end"><label class="flex items-center gap-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-slate-100 transition-all"><input id="inv-ppn" type="checkbox" class="accent-brand-600"/> Add 11% VAT</label></div>
+        <div class="flex items-end"><label class="flex items-center gap-2 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-slate-100 transition-all w-full sm:w-auto"><input id="inv-ppn" type="checkbox" class="accent-brand-600"/> Add 11% VAT</label></div>
       </div>
       <div class="mt-3 bg-gradient-to-br from-slate-50 to-brand-50 rounded-2xl p-3 flex justify-center overflow-auto max-h-[55vh] border border-slate-200"><div id="inv-preview" class="inv-paper shadow-lg rounded-sm text-left"></div></div>
       <div class="grid grid-cols-2 gap-2 mt-5">
-        <button id="inv-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all">Print / Save PDF</button>
-        <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-2.5 font-semibold transition-all">Close</button>
+        <button id="inv-print" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-2.5 font-semibold btn-press transition-all text-sm">Print / Save PDF</button>
+        <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 rounded-xl py-2.5 font-semibold transition-all text-sm">Close</button>
       </div>
     </div>`, 'max-w-3xl');
   render();

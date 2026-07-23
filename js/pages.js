@@ -20,7 +20,7 @@ function dashboardView(){
       <div><h2 class="text-xl font-bold text-slate-800">Today's Summary</h2><p class="text-sm text-slate-500">${esc(scopeLabel)} · ${dtstr()}</p></div>
       <div class="flex gap-2">${hasPerm('pos')?`<button id="quick-pos" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-card">+ Open POS</button>`:''}<button id="backup-btn" class="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-card">Backup</button></div>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       ${kpi("Today's Revenue", idr(omzet), tx.length+' transactions','brand')}
       ${kpi('Transaction Count', String(tx.length), 'Cash '+(tx.filter(x=>x.paymentMethod==='CASH').length)+' · QRIS '+(tx.filter(x=>x.paymentMethod==='QRIS').length), 'sky')}
       ${kpi('Average / Receipt', idr(avg), 'per transaction','amber')}
@@ -34,9 +34,9 @@ function dashboardView(){
     ${state.store==='ALL'||canAllStores()?card('Revenue Comparison by Store','',`<div class="h-60"><canvas id="ch-store"></canvas></div>`):''}
     <div class="grid lg:grid-cols-3 gap-5">
       ${card('Recent Transactions','', recent.length? `<div class="space-y-2">${recent.map(t=>`
-        <div class="flex items-center justify-between text-sm py-1.5 border-b last:border-0">
-          <div class="min-w-0"><div class="font-medium text-slate-800 truncate">${esc(t.receiptNo)}</div><div class="text-xs text-slate-500">${esc(shortStore(t.storeId))} · ${tstr(t.date)} · ${esc(t.cashier)}</div></div>
-          <div class="text-right"><div class="font-semibold text-slate-800">${idr(t.total)}</div>${t.status==='VOIDED'?statusBadge('VOIDED'):(t.paymentMethod==='CASH'?'<span class="text-[11px] text-slate-500">Cash</span>':'<span class="text-[11px] text-sky-600">QRIS</span>')}</div>
+        <div class="flex items-center justify-between gap-2 text-sm py-1.5 border-b last:border-0">
+          <div class="min-w-0 flex-1"><div class="font-medium text-slate-800 truncate">${esc(t.receiptNo)}</div><div class="text-xs text-slate-500">${esc(shortStore(t.storeId))} · ${tstr(t.date)} · ${esc(t.cashier)}</div></div>
+          <div class="text-right shrink-0"><div class="font-semibold text-slate-800">${idr(t.total)}</div>${t.status==='VOIDED'?statusBadge('VOIDED'):(t.paymentMethod==='CASH'?'<span class="text-[11px] text-slate-500">Cash</span>':'<span class="text-[11px] text-sky-600">QRIS</span>')}</div>
         </div>`).join('')}</div>` : '<p class="text-sm text-slate-500">No transactions yet.</p>')}
       ${card('Low / Out of Stock','', lowList.length? `<div class="space-y-2">${lowList.slice(0,7).map(x=>`
         <div class="flex items-center justify-between text-sm py-1.5 border-b last:border-0">
@@ -85,7 +85,7 @@ function renderRepSales(){
   const storeVal=document.getElementById('rs-store').value;
   const d=salesData(date,storeVal);
   const html=`
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       ${kpi('Total Revenue', idr(d.total), d.count+' transactions','brand')}
       ${kpi('Cash', idr(d.byMethod.CASH), 'cash method','sky')}
       ${kpi('QRIS', idr(d.byMethod.QRIS), 'digital method','amber')}
@@ -96,7 +96,7 @@ function renderRepSales(){
       ${card('Payment Composition','',`<div class="h-60"><canvas id="rs-pay"></canvas></div>`)}
     </div>
     <div class="grid lg:grid-cols-2 gap-5 mt-4">
-      ${card('Top 10 Products','', d.top.length? `<table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2">Product</th><th class="px-2 text-right">Qty</th><th class="px-2 text-right">Revenue</th></tr></thead><tbody>${d.top.slice(0,10).map((p,i)=>`<tr class="border-b"><td class="py-2 px-2"><span class="text-slate-400 mr-2">${i+1}.</span>${esc(p.name)}</td><td class="px-2 text-right font-semibold">${p.qty}</td><td class="px-2 text-right">${idr(p.rev)}</td></tr>`).join('')}</tbody></table>`:'<p class="text-sm text-slate-400">No data.</p>')}
+      ${card('Top 10 Products','', d.top.length? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2 whitespace-nowrap">Product</th><th class="px-2 text-right whitespace-nowrap">Qty</th><th class="px-2 text-right whitespace-nowrap">Revenue</th></tr></thead><tbody>${d.top.slice(0,10).map((p,i)=>`<tr class="border-b"><td class="py-2 px-2 whitespace-nowrap"><span class="text-slate-400 mr-2">${i+1}.</span>${esc(p.name)}</td><td class="px-2 text-right font-semibold whitespace-nowrap">${p.qty}</td><td class="px-2 text-right whitespace-nowrap">${idr(p.rev)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="text-sm text-slate-400">No data.</p>')}
       ${card('Sales by Category','',`<div class="h-56"><canvas id="rs-cat"></canvas></div>`)}
     </div>`;
   document.getElementById('rs-content').innerHTML=html;
@@ -151,7 +151,7 @@ function renderRepProfit(){
   const totalProfit = d.total - totalCost;
   const margin = d.total?((totalProfit/d.total)*100).toFixed(1):'0';
   const html=`
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       ${kpi('Revenue', idr(d.total), d.count+' transactions','brand')}
       ${kpi('Total COGS', idr(totalCost), 'cost of goods sold','amber')}
       ${kpi('Gross Profit', idr(totalProfit), 'revenue - cogs','brand')}
@@ -190,14 +190,14 @@ function renderRepInv(){
   const body = rows.map(r=>`<tr class="border-b hover:bg-slate-50"><td class="py-2 px-2"><div class="font-medium text-slate-800">${CAT_ICON[r.p.category]} ${esc(r.p.name)}</div><div class="text-xs text-slate-400">${esc(r.p.sku)}</div></td><td class="px-2 text-slate-600 text-xs">${esc(r.p.category)}</td>${r.perStore.map(q=>`<td class="px-2 text-right ${q<=getStock(r.p.id,stores[0]).reorder&&stores.length===1?'text-amber-600 font-semibold':''}">${q}</td>`).join('')}${stores.length>1?`<td class="px-2 text-right font-bold">${r.tot}</td>`:''}<td class="px-2 text-right">${idr(r.retail)}</td><td class="px-2 text-right text-slate-500">${idr(r.cost)}</td></tr>`).join('');
   const lowRows = rows.filter(r=>r.low).map(r=>{ const s=stores[0]; const st=getStock(r.p.id,s); const sug=Math.max(0,r.p.price>=500000?10:20 - st.qty); return `<tr class="border-b"><td class="py-1.5 px-2">${esc(r.p.name)}</td><td class="px-2 text-right">${st.qty}</td><td class="px-2 text-right">${st.reorder}</td><td class="px-2 text-right font-semibold text-brand-700">${sug}</td></tr>`; }).join('');
   document.getElementById('ri-content').innerHTML=`
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       ${kpi('Total SKU', String(DB.products.length),'products','brand')}
       ${kpi('Retail Value', idr(totalRetail),'selling price','sky')}
       ${kpi('Cost Value', idr(totalCost),'cost price','amber')}
       ${kpi('Needs Restock', String(lowCount),'products','rose')}
     </div>
-    ${card('Stock Level by Product', '', `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2">Product</th><th class="px-2">Category</th>${cols}${stores.length>1?'<th class="px-2 text-right">Total</th>':''}<th class="px-2 text-right">Retail Value</th><th class="px-2 text-right">Cost Value</th></tr></thead><tbody>${body}</tbody></table></div>`)}
-    ${card('Restock Suggestion (Low Stock)','', lowRows? `<table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2">Product</th><th class="px-2 text-right">Qty</th><th class="px-2 text-right">Reorder</th><th class="px-2 text-right">Suggested Order</th></tr></thead><tbody>${lowRows}</tbody></table>`:'<p class="text-sm text-emerald-600">No products below reorder.</p>')}`;
+    ${card('Stock Level by Product', '', `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2 whitespace-nowrap">Product</th><th class="px-2 whitespace-nowrap">Category</th>${cols}${stores.length>1?'<th class="px-2 text-right whitespace-nowrap">Total</th>':''}<th class="px-2 text-right whitespace-nowrap">Retail Value</th><th class="px-2 text-right whitespace-nowrap">Cost Value</th></tr></thead><tbody>${body}</tbody></table></div>`)}
+    ${card('Restock Suggestion (Low Stock)','', lowRows? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2 whitespace-nowrap">Product</th><th class="px-2 text-right whitespace-nowrap">Qty</th><th class="px-2 text-right whitespace-nowrap">Reorder</th><th class="px-2 text-right whitespace-nowrap">Suggested Order</th></tr></thead><tbody>${lowRows}</tbody></table></div>`:'<p class="text-sm text-emerald-600">No products below reorder.</p>')}`;
   document.getElementById('ri-xlsx').onclick=()=>{ const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['INVENTORY REPORT'],['Date',dstr()],['Store',storeVal==='ALL'?'All Stores':shortStore(storeVal)],[''],['Retail Value',totalRetail],['Cost Value',totalCost],['Needs Restock',lowCount]]),'Summary');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.map(r=>({SKU:r.p.sku,Product:r.p.name,Category:r.p.category,...Object.fromEntries(stores.map(s=>[shortStore(s), getStock(r.p.id,s).qty])),Total:r.tot,RetailValue:r.retail,CostValue:r.cost}))),'Detail');

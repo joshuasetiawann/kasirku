@@ -41,7 +41,7 @@ function invStok(){
   const totalRetail = DB.products.reduce((a,p)=>a+getStock(p.id,sid).qty*p.price,0);
   const totalCost = DB.products.reduce((a,p)=>a+getStock(p.id,sid).qty*p.cost,0);
   const low = DB.products.filter(p=>{ const st=getStock(p.id,sid); return st.qty<=st.reorder; }).length;
-  return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+  return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
     ${kpi('Total SKU', String(DB.products.length), 'products registered','brand')}
     ${kpi('Retail Value', idr(totalRetail), 'retail price','sky')}
     ${kpi('Cost Value', idr(totalCost), 'cost price','amber')}
