@@ -94,7 +94,7 @@ function bindInvMasuk(){
     DB.movements.push(m);
     toast('Note '+m.bonNo+' created, stock updated','success');
     audit('STOCK_IN', m.bonNo+' '+lines.length+' items to '+sid);
-    saveToLocal(); API.postMovement(m);
+    API.postMovement(m);
     showBon(m);
   });
 }
@@ -143,14 +143,14 @@ function bindInvTransfer(){
     DB.movements.push(m);
     toast('Transfer '+m.bonNo+' sent','success');
     audit('TRANSFER', m.bonNo+' from '+from+' to '+to);
-    saveToLocal(); API.postMovement(m);
+    API.postMovement(m);
     showBon(m);
   });
   document.querySelectorAll('[data-recv]').forEach(b=>b.addEventListener('click',()=>{
     const m=DB.movements.find(x=>x.id===b.dataset.recv); if(!m) return;
     m.items.forEach(l=>incStock(l.pid,m.toStore,l.qty));
     m.status='received'; m.receivedAt=new Date(); m.receivedBy=state.user.name;
-    toast('Transfer '+m.bonNo+' received','success'); audit('TRANSFER_RECEIVE', m.bonNo+' received at '+m.toStore); saveToLocal(); API.postMovement({...m, status:'received', receivedBy:state.user.name}); showBon(m); renderPage();
+    toast('Transfer '+m.bonNo+' received','success'); audit('TRANSFER_RECEIVE', m.bonNo+' received at '+m.toStore); API.postMovement({...m, status:'received', receivedBy:state.user.name}); showBon(m); renderPage();
   }));
 }
 
@@ -178,7 +178,7 @@ function bindInvAdjust(){
       items:[{ pid, qty:sign*qty, batch:'', expiry:'' }], status:'received', createdBy:state.user.name,
       reason:document.getElementById('ad-reason').value+(document.getElementById('ad-note').value?(' – '+document.getElementById('ad-note').value):'') };
     DB.movements.push(m);
-    toast('Adjustment '+m.bonNo+' saved','success'); audit('STOCK_ADJUST', m.bonNo+' '+sid); saveToLocal(); API.postMovement(m); showBon(m);
+    toast('Adjustment '+m.bonNo+' saved','success'); audit('STOCK_ADJUST', m.bonNo+' '+sid); API.postMovement(m); showBon(m);
   });
 }
 

@@ -49,7 +49,7 @@ function dashboardView(){
 
 function bindDashboard(){
   const q=document.getElementById('quick-pos'); if(q) q.addEventListener('click',()=>{ state.page='pos'; render(); });
-  const b=document.getElementById('backup-btn'); if(b) b.addEventListener('click',exportBackup);
+  const b=document.getElementById('backup-btn'); if(b) b.remove();
   const stores = scopeStores(); const tx = todayTxns(stores);
   const hourly = new Array(14).fill(0); tx.forEach(x=>{ const h=x.date.getHours(); if(h>=8&&h<=21) hourly[h-8]+=x.total; });
   const cash = tx.filter(x=>x.paymentMethod==='CASH').reduce((a,b)=>a+b.total,0);
@@ -240,7 +240,7 @@ function bindRiwayat(){
     const t=DB.transactions.find(x=>x.id===b.dataset.void); if(!t) return;
     if(!confirm('Void transaction '+t.receiptNo+'? Stock will be returned. This action requires manager approval.')) return;
     t.status='VOIDED'; t.items.forEach(it=>incStock(it.pid,t.storeId,it.qty));
-    toast('Transaction '+t.receiptNo+' voided','warn'); audit('VOID', t.receiptNo+' voided by '+state.user.name); saveToLocal(); API.post('/api/transactions/'+t.id+'/void',{cashier:state.user.name}).catch(()=>{}); renderPage();
+    toast('Transaction '+t.receiptNo+' voided','warn'); audit('VOID', t.receiptNo+' voided by '+state.user.name); API.post('/api/transactions/'+t.id+'/void',{cashier:state.user.name}).catch(()=>{}); renderPage();
   }));
 }
 
@@ -266,10 +266,10 @@ function bindUsers(){
     const name=document.getElementById('u-name').value.trim(); const username=document.getElementById('u-user').value.trim();
     if(!name||!username){ toast('Name & username required','warn'); return; }
     DB.users.push({ id:'U'+(DB.users.length+1), name, username, password:document.getElementById('u-pass').value||'demo123', role:document.getElementById('u-role').value, store:document.getElementById('u-store').value });
-    toast('User added','success'); saveToLocal(); renderPage();
+    toast('User added','success'); renderPage();
   });
   document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
     if(!confirm('Delete this user?')) return;
-    const i=DB.users.findIndex(u=>u.id===b.dataset.del); if(i>=0) DB.users.splice(i,1); saveToLocal(); renderPage();
+    const i=DB.users.findIndex(u=>u.id===b.dataset.del); if(i>=0) DB.users.splice(i,1); renderPage();
   }));
 }

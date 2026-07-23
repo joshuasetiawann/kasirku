@@ -349,7 +349,6 @@ function completeTransaction(info){
   closeModal();
   toast('Transaction '+t.receiptNo+' successful','success');
   audit('TRANSACTION', 'Transaction '+t.receiptNo+' '+t.paymentMethod+' '+idr(t.total));
-  saveToLocal();
   API.postTransaction(t);
   showReceipt(t);
   renderPage();

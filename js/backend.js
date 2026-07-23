@@ -31,7 +31,7 @@ const API = (() => {
       date: new Date(t.created_at), total: Number(t.total),
       paymentMethod: t.payment_method, cash: t.cash ? Number(t.cash) : null,
       change: Number(t.change||0), qrisRef: t.qris_ref, status: t.status,
-      items: (t.items || []).map(it => ({
+      items: (t.transaction_items || []).map(it => ({
         pid: it.product_id, name: it.product_name, qty: it.quantity,
         unitPrice: Number(it.unit_price), line: Number(it.line_total || it.quantity * it.unit_price)
       }))
@@ -40,40 +40,31 @@ const API = (() => {
 
   async function loadAll(){
     const [stores, products, users, inv, txns] = await Promise.all([
-      get('/api/stores').catch(()=>[]),
-      get('/api/products').catch(()=>[]),
-      get('/api/users').catch(()=>[]),
-      get('/api/inventory').catch(()=>[]),
-      get('/api/transactions').catch(()=>[]),
+      get('/api/stores'), get('/api/products'), get('/api/users'),
+      get('/api/inventory'), get('/api/transactions'),
     ]);
-    DB.stores = stores.length ? stores : DEFAULT_STORES;
-    DB.products = products.length ? products : DEFAULT_PRODUCTS;
-    DB.users = users.length ? users : DEFAULT_USERS;
-    DB.inventory = invToDB(inv);
-    DB.transactions = txns.map(txnToDB);
-    const maxTxn = DB.transactions.reduce((m, t) => Math.max(m, parseInt(t.id?.slice(1))||0), 0);
+    DB.stores = stores || [];
+    DB.products = products || [];
+    DB.users = users || [];
+    DB.inventory = invToDB(inv || []);
+    DB.transactions = (txns || []).map(txnToDB);
+    const maxTxn = DB.transactions.reduce((m, t) => Math.max(m, parseInt(t.id)||0), 0);
     DB.seq.txn = Math.max(DB.seq.txn, maxTxn + 1);
-    saveToLocal();
   }
 
   async function postTransaction(txn){
-    try {
-      await post('/api/transactions', {
-        store_id: txn.storeId, cashier: txn.cashier, total: txn.total,
-        payment_method: txn.paymentMethod, cash: txn.cash || 0,
-        change: txn.change || 0, qris_ref: txn.qrisRef || null,
-        items: txn.items.map(it => ({ pid: it.pid, name: it.name, qty: it.qty, unitPrice: it.unitPrice, line: it.line }))
-      });
-    } catch(e){ console.warn('postTransaction:', e.message); }
+    await post('/api/transactions', {
+      receipt_no: txn.receiptNo, store_id: txn.storeId, cashier: txn.cashier, total: txn.total,
+      payment_method: txn.paymentMethod, cash: txn.cash || 0, change: txn.change || 0, qris_ref: txn.qrisRef || null,
+      items: txn.items.map(it => ({ pid: it.pid, name: it.name, qty: it.qty, unitPrice: it.unitPrice, line: it.line }))
+    });
   }
 
   async function postMovement(m){
-    try {
-      await post('/api/movements', {
-        type: m.type, from_store: m.fromStore || null, to_store: m.toStore,
-        items: m.items, status: m.status, created_by: m.createdBy, notes: m.reason
-      });
-    } catch(e){ console.warn('postMovement:', e.message); }
+    await post('/api/movements', {
+      type: m.type, bon_no: m.bonNo, from_store: m.fromStore, to_store: m.toStore,
+      items: m.items, status: m.status, notes: m.reason, created_by: m.createdBy
+    });
   }
 
   return { get, post, loadAll, postTransaction, postMovement };

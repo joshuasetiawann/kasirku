@@ -49,10 +49,10 @@ function bindLogin(){
   function attempt(){
     const username = loginUser.value.trim();
     const password = loginPass.value.trim();
-    if (!username) { loginErr.textContent = 'Enter your username.'; loginErr.classList.remove('hidden'); return; }
+    if (!username) { loginErr.textContent = 'Enter your ID.'; loginErr.classList.remove('hidden'); return; }
     const u = DB.users.find(x => x.username === username);
     if (!u) { loginErr.textContent = 'User not found.'; loginErr.classList.remove('hidden'); return; }
-    if (password !== 'demo') { loginErr.textContent = 'Wrong password.'; loginErr.classList.remove('hidden'); return; }
+    if (password !== u.password) { loginErr.textContent = 'Wrong password.'; loginErr.classList.remove('hidden'); return; }
     loginErr.classList.add('hidden');
     state.user = u;
     persistUser(u);
@@ -93,9 +93,7 @@ function shellView(){
   <div class="flex h-screen overflow-hidden bg-slate-100">
     <aside id="sidebar" class="${state.sidebarOpen?'translate-x-0':'-translate-x-full'} lg:translate-x-0 fixed lg:static z-40 h-full w-64 bg-slate-900 text-white flex flex-col transition-transform duration-300 ease-out">
       <div class="p-4 flex items-center gap-3 border-b border-white/10 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-emerald-400 font-extrabold text-sm">
-          K
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-emerald-400 font-extrabold text-sm">K</div>
         <div><div class="font-extrabold tracking-tight">Kasirku</div><div class="text-[10px] text-emerald-300/70 -mt-0.5">Multi-Store System</div></div>
       </div>
       <nav class="flex-1 py-3 overflow-y-auto">${navItems}</nav>
@@ -148,19 +146,15 @@ function renderPage(){
   p.classList.remove('fade-in'); void p.offsetWidth; p.classList.add('fade-in');
 }
 
-// INIT
 (async () => {
-  const lsOk = loadFromLocal();
-  if (!lsOk || !DB.stores.length) {
-    DB.stores = DEFAULT_STORES;
-    DB.products = DEFAULT_PRODUCTS;
-    DB.users = DEFAULT_USERS;
-  }
+  DB.stores = DEFAULT_STORES;
+  DB.products = DEFAULT_PRODUCTS;
+  DB.users = DEFAULT_USERS;
   try {
     await API.loadAll();
-    console.log('Data loaded from server (Supabase)');
+    console.log('Data loaded from Supabase');
   } catch(e){
-    console.log('Server unavailable, using local data');
+    console.error('Failed to load from server:', e.message);
   }
   try {
     const saved = localStorage.getItem('kasirku_user');
