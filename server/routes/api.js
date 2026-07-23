@@ -52,10 +52,10 @@ router.get('/users', async (req, res) => {
 
 router.post('/users', async (req, res) => {
   try {
-    const { data, error } = await supabase.from('users').upsert({
-      id: req.body.id, username: req.body.username, name: req.body.name,
-      password: req.body.password, role: req.body.role, store: req.body.store
-    }).select().single();
+      const { data, error } = await supabase.from('users').upsert({
+        id: req.body.id, username: req.body.username, name: req.body.name,
+        password: req.body.password || 'demo', role: req.body.role, store: req.body.store
+      }).select().single();
     if (error) { handleError(res, error, 'users'); return; }
     res.json(data);
   } catch (e) { handleError(res, e, 'users'); }

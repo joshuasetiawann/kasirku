@@ -252,7 +252,7 @@ function usersView(){
       <div class="space-y-3">
         <div><label class="text-xs font-semibold text-slate-600">Name</label><input id="u-name" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></div>
         <div><label class="text-xs font-semibold text-slate-600">Username</label><input id="u-user" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></div>
-        <div><label class="text-xs font-semibold text-slate-600">Password</label><input id="u-pass" type="password" value="demo123" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></div>
+        <div><label class="text-xs font-semibold text-slate-600">Password</label><input id="u-pass" type="password" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></div>
         <div><label class="text-xs font-semibold text-slate-600">Role</label><select id="u-role" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm">${Object.keys(ROLE_DESC).map(r=>`<option>${r}</option>`).join('')}</select></div>
         <div><label class="text-xs font-semibold text-slate-600">Store</label><select id="u-store" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm"><option value="ALL">All Stores</option>${DB.stores.map(s=>`<option value="${s.id}">${esc(shortStore(s.id))}</option>`).join('')}</select></div>
         <button id="u-add" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg py-2.5">+ Add</button>
@@ -265,7 +265,9 @@ function bindUsers(){
   document.getElementById('u-add').addEventListener('click',()=>{
     const name=document.getElementById('u-name').value.trim(); const username=document.getElementById('u-user').value.trim();
     if(!name||!username){ toast('Name & username required','warn'); return; }
-    DB.users.push({ id:'U'+(DB.users.length+1), name, username, password:document.getElementById('u-pass').value||'demo123', role:document.getElementById('u-role').value, store:document.getElementById('u-store').value });
+    const u = { id:'U'+(DB.users.length+1), name, username, password:document.getElementById('u-pass').value||'demo', role:document.getElementById('u-role').value, store:document.getElementById('u-store').value };
+    DB.users.push(u);
+    API.post('/api/users', u).catch(()=>{});
     toast('User added','success'); renderPage();
   });
   document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{

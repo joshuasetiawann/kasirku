@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
   id         TEXT PRIMARY KEY,
   username   TEXT UNIQUE NOT NULL,
   name       TEXT NOT NULL,
+  password   TEXT DEFAULT 'demo',
   role       TEXT DEFAULT 'Kasir',
   store      TEXT REFERENCES stores(id),
   active     BOOLEAN DEFAULT TRUE,

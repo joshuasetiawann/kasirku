@@ -25,14 +25,14 @@ INSERT INTO products (id, sku, barcode, name, category, price, cost, supplier, u
 ON CONFLICT (id) DO NOTHING;
 
 -- Users
-INSERT INTO users (id, username, name, role, store) VALUES
-  ('U1', 'budi', 'Budi Santoso', 'Kasir', 'ST01'),
-  ('U2', 'rina', 'Rina Wijaya', 'Kasir', 'ST02'),
-  ('U3', 'dewi', 'Dewi Lestari', 'Kasir', 'ST03'),
-  ('U4', 'andi', 'Andi Prasetyo', 'Gudang', 'ST01'),
-  ('U5', 'sari', 'Sari Rahayu', 'Manajer Toko', 'ST01'),
-  ('U6', 'regional', 'Hendra Gunawan', 'Manajer Regional', NULL),
-  ('U7', 'admin', 'Administrator', 'Admin', NULL)
+INSERT INTO users (id, username, name, password, role, store) VALUES
+  ('U1', 'budi', 'Budi Santoso', 'demo', 'Kasir', 'ST01'),
+  ('U2', 'rina', 'Rina Wijaya', 'demo', 'Kasir', 'ST02'),
+  ('U3', 'dewi', 'Dewi Lestari', 'demo', 'Kasir', 'ST03'),
+  ('U4', 'andi', 'Andi Prasetyo', 'demo', 'Gudang', 'ST01'),
+  ('U5', 'sari', 'Sari Rahayu', 'demo', 'Manajer Toko', 'ST01'),
+  ('U6', 'regional', 'Hendra Gunawan', 'demo', 'Manajer Regional', NULL),
+  ('U7', 'admin', 'Administrator', 'demo', 'Admin', NULL)
 ON CONFLICT (id) DO NOTHING;
 
 -- Inventory (randomized stock levels for each store)

@@ -52,7 +52,7 @@ function bindLogin(){
     if (!username) { loginErr.textContent = 'Enter your ID.'; loginErr.classList.remove('hidden'); return; }
     const u = DB.users.find(x => x.username === username);
     if (!u) { loginErr.textContent = 'User not found.'; loginErr.classList.remove('hidden'); return; }
-    if (password !== u.password) { loginErr.textContent = 'Wrong password.'; loginErr.classList.remove('hidden'); return; }
+    if (password !== (u.password||'demo')) { loginErr.textContent = 'Wrong password.'; loginErr.classList.remove('hidden'); return; }
     loginErr.classList.add('hidden');
     state.user = u;
     persistUser(u);

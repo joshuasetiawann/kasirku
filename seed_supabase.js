@@ -28,13 +28,13 @@ async function seed() {
     { id:'P12', sku:'AT-012', barcode:'8991002001123', name:'Body Wash & Lotion Set', category:'FMCG', price:120000, cost:70000, supplier:'Atomy HQ Korea', unit:'set' },
   ];
   const users = [
-    { id:'U1', username:'budi', name:'Budi Santoso', role:'Kasir', store:'ST01' },
-    { id:'U2', username:'rina', name:'Rina Wijaya', role:'Kasir', store:'ST02' },
-    { id:'U3', username:'dewi', name:'Dewi Lestari', role:'Kasir', store:'ST03' },
-    { id:'U4', username:'andi', name:'Andi Prasetyo', role:'Gudang', store:'ST01' },
-    { id:'U5', username:'sari', name:'Sari Rahayu', role:'Manajer Toko', store:'ST01' },
-    { id:'U6', username:'regional', name:'Hendra Gunawan', role:'Manajer Regional', store:null },
-    { id:'U7', username:'admin', name:'Administrator', role:'Admin', store:null },
+    { id:'U1', username:'budi', name:'Budi Santoso', password:'demo', role:'Kasir', store:'ST01' },
+    { id:'U2', username:'rina', name:'Rina Wijaya', password:'demo', role:'Kasir', store:'ST02' },
+    { id:'U3', username:'dewi', name:'Dewi Lestari', password:'demo', role:'Kasir', store:'ST03' },
+    { id:'U4', username:'andi', name:'Andi Prasetyo', password:'demo', role:'Gudang', store:'ST01' },
+    { id:'U5', username:'sari', name:'Sari Rahayu', password:'demo', role:'Manajer Toko', store:'ST01' },
+    { id:'U6', username:'regional', name:'Hendra Gunawan', password:'demo', role:'Manajer Regional', store:null },
+    { id:'U7', username:'admin', name:'Administrator', password:'demo', role:'Admin', store:null },
   ];
 
   const { error: e1 } = await supabase.from('stores').upsert(stores, { onConflict: 'id' });
