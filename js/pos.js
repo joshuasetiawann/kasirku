@@ -6,30 +6,31 @@ function posView(){
   const grid = list.map((p,i)=>{
     const st=getStock(p.id,sid); const stt=stockStatus(st.qty,st.reorder);
     const stkCls = st.qty <= 0 ? 'text-rose-600' : st.qty <= st.reorder ? 'text-amber-600' : 'text-slate-400';
-    return `<button data-add="${p.id}" class="text-left bg-white rounded-xl border border-slate-100 shadow-[0_1px_2px_rgba(15,23,42,.04),0_1px_2px_rgba(15,23,42,.06)] p-3 card-hover group slide-up stagger-${Math.min(i+1,5)} ${st.qty<=0?'opacity-50 pointer-events-none':''}">
-      <div class="w-full h-16 rounded-xl bg-${CAT_COLOR[p.category]}-50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-300">${CAT_ICON[p.category]}</div>
-      <div class="mt-2 font-semibold text-sm text-slate-800 line-clamp-2 h-10">${esc(p.name)}</div>
-      <div class="flex items-center gap-2 mt-0.5">
-        <span class="text-[11px] text-slate-400">${esc(p.sku)}</span>
-        <span class="text-[11px] font-medium ${stkCls}">Left: ${st.qty}</span>
-      </div>
-      <div class="mt-1 flex items-center justify-between">
-        <div class="font-bold text-brand-700">${idr(p.price)}</div>
-        ${statusBadge(stt)}
+    return `<button data-add="${p.id}" class="relative text-left bg-white rounded-xl border border-slate-200/60 shadow-[0_1px_3px_rgba(15,23,42,.06)] overflow-hidden card-hover group slide-up stagger-${Math.min(i+1,5)} ${st.qty<=0?'opacity-50 pointer-events-none':''}">
+      <div class="absolute top-2 right-2 z-10">${statusBadge(stt)}</div>
+      <div class="w-full h-24 bg-${CAT_COLOR[p.category]}-50 flex items-center justify-center text-4xl group-hover:scale-105 transition-transform duration-300">${CAT_ICON[p.category]}</div>
+      <div class="p-3">
+        <div class="font-semibold text-sm text-slate-800 line-clamp-2 h-10 leading-tight">${esc(p.name)}</div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span class="text-[11px] font-mono text-slate-400">${esc(p.sku)}</span>
+          <span class="text-[11px] font-medium ${stkCls}">Left: ${st.qty}</span>
+        </div>
+        <div class="mt-1 font-mono font-bold text-brand-700 text-right">${idr(p.price)}</div>
       </div>
     </button>`;
   }).join('') || '<p class="col-span-full text-center text-slate-400 py-10">Product not found.</p>';
   const cartRows = state.cart.map((it,i)=>{
     const st=getStock(it.pid,sid); const maxReached = it.qty >= st.qty;
-    return `<div class="flex items-center gap-2 py-2 border-b last:border-0">
+    return `<div class="flex items-center gap-2 py-2 border-b border-slate-100 last:border-0">
       <div class="flex-1 min-w-0">
         <div class="text-sm font-medium text-slate-800 truncate">${esc(it.name)}</div>
-        <div class="text-xs text-slate-500">${idr(it.unitPrice)} × ${it.qty} = <b class="text-slate-700">${idr(it.line)}</b> <span class="text-[10px] ${st.qty<=st.reorder?'text-amber-500':'text-slate-400'}">left ${st.qty}</span></div>
+        <div class="text-xs text-slate-500 font-mono">${idr(it.unitPrice)} × ${it.qty} = <b class="text-slate-700">${idr(it.line)}</b></div>
+        <div class="text-[10px] ${st.qty<=st.reorder?'text-amber-500':'text-slate-400'}">left ${st.qty}</div>
       </div>
-      <div class="flex items-center gap-1">
-        <button data-q="-" data-i="${i}" class="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 font-bold">−</button>
-        <span class="w-7 text-center text-sm font-semibold">${it.qty}</span>
-        <button data-q="+" data-i="${i}" class="w-7 h-7 rounded-md bg-slate-100 hover:bg-slate-200 font-bold ${maxReached?'opacity-40 pointer-events-none':''}">+</button>
+      <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+        <button data-q="-" data-i="${i}" class="w-7 h-7 rounded-md bg-white shadow-sm border border-transparent hover:border-slate-300 font-bold transition-colors active:scale-95">−</button>
+        <span class="w-7 text-center text-sm font-semibold font-mono">${it.qty}</span>
+        <button data-q="+" data-i="${i}" class="w-7 h-7 rounded-md bg-white shadow-sm border border-transparent hover:border-slate-300 font-bold transition-colors active:scale-95 ${maxReached?'opacity-40 pointer-events-none':''}">+</button>
       </div>
       <button data-rm="${i}" class="text-rose-500 hover:bg-rose-50 w-7 h-7 rounded-md">x</button>
     </div>`;
@@ -65,9 +66,9 @@ function posView(){
           <span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full font-medium">${state.cart.reduce((a,b)=>a+b.qty,0)} item</span>
         </div>
         <div id="cart-list" class="px-4 max-h-72 overflow-y-auto">${cartRows}</div>
-        <div class="p-4 border-t border-slate-100 space-y-3">
-          <div class="flex justify-between text-sm text-slate-500"><span>Subtotal</span><span>${idr(total)}</span></div>
-          <div class="flex justify-between items-end"><span class="font-semibold text-slate-700">TOTAL</span><span class="text-2xl font-extrabold text-slate-900 count-up">${idr(total)}</span></div>
+        <div class="p-4 border-t border-slate-100 space-y-3 bg-slate-50/60 rounded-b-xl">
+          <div class="flex justify-between text-sm text-slate-500"><span>Subtotal</span><span class="font-mono">${idr(total)}</span></div>
+          <div class="flex justify-between items-end"><span class="font-semibold text-slate-700">TOTAL</span><span class="text-2xl font-extrabold text-slate-900 count-up font-mono tracking-tight">${idr(total)}</span></div>
           <div class="grid grid-cols-2 gap-2">
             <button id="pay-cash" ${total<=0?'disabled':''} class="bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-semibold rounded-xl py-2.5 btn-press shadow-[0_2px_8px_rgba(14,165,233,.25)]">Cash</button>
             <button id="pay-qris" ${total<=0?'disabled':''} class="bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold rounded-xl py-2.5 btn-press shadow-[0_2px_8px_rgba(16,185,129,.25)]">QRIS</button>

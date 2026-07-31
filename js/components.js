@@ -37,7 +37,7 @@ function printHTML(html){
 
 function kpi(label, value, sub, color){
   const c = {brand:'from-emerald-500 to-teal-600', sky:'from-sky-500 to-blue-600', amber:'from-amber-500 to-orange-600', rose:'from-rose-500 to-pink-600'}[color]||'from-emerald-500 to-teal-600';
-  return `<div class="bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,.06),0_1px_2px_rgba(15,23,42,.06)] border border-slate-100 p-4 card-hover"><div class="flex items-start justify-between"><div><div class="text-xs font-medium text-slate-500 uppercase tracking-wide">${esc(label)}</div><div class="text-2xl font-extrabold text-slate-800 mt-1 count-up">${esc(value)}</div>${sub?`<div class="text-xs text-slate-500 mt-1">${esc(sub)}</div>`:''}</div><div class="w-10 h-10 rounded-xl bg-gradient-to-br ${c} text-white flex items-center justify-center opacity-70"></div></div></div>`;
+  return `<div class="bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,.06),0_1px_2px_rgba(15,23,42,.06)] border border-slate-200/60 p-4 card-hover"><div class="flex items-start justify-between"><div><div class="text-xs font-medium text-slate-500 uppercase tracking-wide">${esc(label)}</div><div class="text-2xl font-extrabold text-slate-800 mt-1 count-up font-mono tracking-tight">${esc(value)}</div>${sub?`<div class="text-xs text-slate-500 mt-1">${esc(sub)}</div>`:''}</div><div class="w-10 h-10 rounded-xl bg-gradient-to-br ${c} text-white flex items-center justify-center opacity-70"></div></div></div>`;
 }
 
 function card(title, right, body, cls){
@@ -51,7 +51,7 @@ function statusBadge(s){
     'in-transit':['bg-sky-100 text-sky-700','In Transit'], received:['bg-emerald-100 text-emerald-700','Received']
   };
   const m=map[s]||['bg-slate-100 text-slate-600',s];
-  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${m[0]}">${esc(m[1])}</span>`;
+  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wide ${m[0]}">${esc(m[1])}</span>`;
 }
 
 let chartInstances = [];

@@ -36,12 +36,12 @@ function dashboardView(){
       ${card('Recent Transactions','', recent.length? `<div class="space-y-2">${recent.map(t=>`
         <div class="flex items-center justify-between gap-2 text-sm py-1.5 border-b last:border-0">
           <div class="min-w-0 flex-1"><div class="font-medium text-slate-800 truncate">${esc(t.receiptNo)}</div><div class="text-xs text-slate-500">${esc(shortStore(t.storeId))} · ${tstr(t.date)} · ${esc(t.cashier)}</div></div>
-          <div class="text-right shrink-0"><div class="font-semibold text-slate-800">${idr(t.total)}</div>${t.status==='VOIDED'?statusBadge('VOIDED'):(t.paymentMethod==='CASH'?'<span class="text-[11px] text-slate-500">Cash</span>':'<span class="text-[11px] text-sky-600">QRIS</span>')}</div>
+          <div class="text-right shrink-0"><div class="font-semibold text-slate-800 font-mono">${idr(t.total)}</div>${t.status==='VOIDED'?statusBadge('VOIDED'):(t.paymentMethod==='CASH'?'<span class="text-[11px] text-slate-500">Cash</span>':'<span class="text-[11px] text-sky-600">QRIS</span>')}</div>
         </div>`).join('')}</div>` : '<p class="text-sm text-slate-500">No transactions yet.</p>')}
       ${card('Low / Out of Stock','', lowList.length? `<div class="space-y-2">${lowList.slice(0,7).map(x=>`
         <div class="flex items-center justify-between text-sm py-1.5 border-b last:border-0">
           <div class="min-w-0"><div class="font-medium text-slate-800 truncate">${CAT_ICON[x.p.category]} ${esc(x.p.name)}</div><div class="text-xs text-slate-500">${esc(x.s)}</div></div>
-          <div class="text-right">${statusBadge(stockStatus(x.qty,x.reorder))}<div class="text-xs text-slate-500 mt-0.5">${x.qty}/${x.reorder}</div></div>
+          <div class="text-right">${statusBadge(stockStatus(x.qty,x.reorder))}<div class="text-xs text-slate-500 mt-0.5 font-mono">${x.qty}/${x.reorder}</div></div>
         </div>`).join('')}</div>` : '<p class="text-sm text-emerald-600">All stock is healthy</p>','lg:col-span-2')}
     </div>
   </div>`;
@@ -96,7 +96,7 @@ function renderRepSales(){
       ${card('Payment Composition','',`<div class="h-60"><canvas id="rs-pay"></canvas></div>`)}
     </div>
     <div class="grid lg:grid-cols-2 gap-5 mt-4">
-      ${card('Top 10 Products','', d.top.length? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2 whitespace-nowrap">Product</th><th class="px-2 text-right whitespace-nowrap">Qty</th><th class="px-2 text-right whitespace-nowrap">Revenue</th></tr></thead><tbody>${d.top.slice(0,10).map((p,i)=>`<tr class="border-b"><td class="py-2 px-2 whitespace-nowrap"><span class="text-slate-400 mr-2">${i+1}.</span>${esc(p.name)}</td><td class="px-2 text-right font-semibold whitespace-nowrap">${p.qty}</td><td class="px-2 text-right whitespace-nowrap">${idr(p.rev)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="text-sm text-slate-400">No data.</p>')}
+      ${card('Top 10 Products','', d.top.length? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2 whitespace-nowrap">Product</th><th class="px-2 text-right whitespace-nowrap">Qty</th><th class="px-2 text-right whitespace-nowrap">Revenue</th></tr></thead><tbody>${d.top.slice(0,10).map((p,i)=>`<tr class="border-b"><td class="py-2 px-2 whitespace-nowrap"><span class="text-slate-400 mr-2">${i+1}.</span>${esc(p.name)}</td><td class="px-2 text-right font-semibold font-mono whitespace-nowrap">${p.qty}</td><td class="px-2 text-right font-mono whitespace-nowrap">${idr(p.rev)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="text-sm text-slate-400">No data.</p>')}
       ${card('Sales by Category','',`<div class="h-56"><canvas id="rs-cat"></canvas></div>`)}
     </div>`;
   document.getElementById('rs-content').innerHTML=html;
@@ -157,7 +157,7 @@ function renderRepProfit(){
       ${kpi('Gross Profit', idr(totalProfit), 'revenue - cogs','brand')}
       ${kpi('Margin %', margin+'%', 'average','sky')}
     </div>
-    ${card('Profit by Product','',`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2">Product</th><th class="px-2 text-right">Qty</th><th class="px-2 text-right">Revenue</th><th class="px-2 text-right">COGS</th><th class="px-2 text-right">Profit</th><th class="px-2 text-right">Margin</th></tr></thead><tbody>${profitByProduct.map(p=>`<tr class="border-b"><td class="py-2 px-2">${esc(p.name)}</td><td class="px-2 text-right">${p.qty}</td><td class="px-2 text-right">${idr(p.rev)}</td><td class="px-2 text-right text-slate-500">${idr(p.cost)}</td><td class="px-2 text-right font-semibold text-emerald-700">${idr(p.profit)}</td><td class="px-2 text-right">${p.margin}%</td></tr>`).join('')}</tbody></table></div>`)}`;
+    ${card('Profit by Product','',`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-2">Product</th><th class="px-2 text-right">Qty</th><th class="px-2 text-right">Revenue</th><th class="px-2 text-right">COGS</th><th class="px-2 text-right">Profit</th><th class="px-2 text-right">Margin</th></tr></thead><tbody>${profitByProduct.map(p=>`<tr class="border-b"><td class="py-2 px-2">${esc(p.name)}</td><td class="px-2 text-right font-mono">${p.qty}</td><td class="px-2 text-right font-mono">${idr(p.rev)}</td><td class="px-2 text-right text-slate-500 font-mono">${idr(p.cost)}</td><td class="px-2 text-right font-semibold text-emerald-700 font-mono">${idr(p.profit)}</td><td class="px-2 text-right font-mono">${p.margin}%</td></tr>`).join('')}</tbody></table></div>`)}`;
   document.getElementById('rp-content').innerHTML=html;
   document.getElementById('rp-xlsx').onclick=()=>{
     const wb=XLSX.utils.book_new();
@@ -187,8 +187,8 @@ function renderRepInv(){
   const totalRetail=rows.reduce((a,r)=>a+r.retail,0); const totalCost=rows.reduce((a,r)=>a+r.cost,0);
   const lowCount=rows.filter(r=>r.low).length;
   const cols = stores.map(s=>`<th class="px-2 text-right">${esc(shortStore(s))}</th>`).join('');
-  const body = rows.map(r=>`<tr class="border-b hover:bg-slate-50"><td class="py-2 px-2"><div class="font-medium text-slate-800">${CAT_ICON[r.p.category]} ${esc(r.p.name)}</div><div class="text-xs text-slate-400">${esc(r.p.sku)}</div></td><td class="px-2 text-slate-600 text-xs">${esc(r.p.category)}</td>${r.perStore.map(q=>`<td class="px-2 text-right ${q<=getStock(r.p.id,stores[0]).reorder&&stores.length===1?'text-amber-600 font-semibold':''}">${q}</td>`).join('')}${stores.length>1?`<td class="px-2 text-right font-bold">${r.tot}</td>`:''}<td class="px-2 text-right">${idr(r.retail)}</td><td class="px-2 text-right text-slate-500">${idr(r.cost)}</td></tr>`).join('');
-  const lowRows = rows.filter(r=>r.low).map(r=>{ const s=stores[0]; const st=getStock(r.p.id,s); const sug=Math.max(0,r.p.price>=500000?10:20 - st.qty); return `<tr class="border-b"><td class="py-1.5 px-2">${esc(r.p.name)}</td><td class="px-2 text-right">${st.qty}</td><td class="px-2 text-right">${st.reorder}</td><td class="px-2 text-right font-semibold text-brand-700">${sug}</td></tr>`; }).join('');
+  const body = rows.map(r=>`<tr class="border-b hover:bg-slate-50"><td class="py-2 px-2"><div class="font-medium text-slate-800">${CAT_ICON[r.p.category]} ${esc(r.p.name)}</div><div class="text-xs text-slate-400">${esc(r.p.sku)}</div></td><td class="px-2 text-slate-600 text-xs">${esc(r.p.category)}</td>${r.perStore.map(q=>`<td class="px-2 text-right font-mono ${q<=getStock(r.p.id,stores[0]).reorder&&stores.length===1?'text-amber-600 font-semibold':''}">${q}</td>`).join('')}${stores.length>1?`<td class="px-2 text-right font-bold font-mono">${r.tot}</td>`:''}<td class="px-2 text-right font-mono">${idr(r.retail)}</td><td class="px-2 text-right text-slate-500 font-mono">${idr(r.cost)}</td></tr>`).join('');
+  const lowRows = rows.filter(r=>r.low).map(r=>{ const s=stores[0]; const st=getStock(r.p.id,s); const sug=Math.max(0,r.p.price>=500000?10:20 - st.qty); return `<tr class="border-b"><td class="py-1.5 px-2">${esc(r.p.name)}</td><td class="px-2 text-right font-mono">${st.qty}</td><td class="px-2 text-right font-mono">${st.reorder}</td><td class="px-2 text-right font-semibold text-brand-700 font-mono">${sug}</td></tr>`; }).join('');
   document.getElementById('ri-content').innerHTML=`
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       ${kpi('Total SKU', String(DB.products.length),'products','brand')}
@@ -216,11 +216,11 @@ function riwayatView(){
   const rows = tx.slice(0,40).map(t=>`
     <tr class="border-b hover:bg-slate-50">
       <td class="py-2 px-3 font-mono text-xs">${esc(t.receiptNo)}</td>
-      <td class="px-3 text-xs text-slate-500">${dtstr(t.date)}</td>
+      <td class="px-3 text-xs text-slate-500 font-mono">${dtstr(t.date)}</td>
       <td class="px-3 text-sm">${esc(shortStore(t.storeId))}</td>
       <td class="px-3 text-sm">${esc(t.cashier)}</td>
-      <td class="px-3 text-right text-sm">${t.items.length}</td>
-      <td class="px-3 text-right font-semibold">${idr(t.total)}</td>
+      <td class="px-3 text-right text-sm font-mono">${t.items.length}</td>
+      <td class="px-3 text-right font-semibold font-mono">${idr(t.total)}</td>
       <td class="px-3 text-center"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${t.paymentMethod==='CASH'?'bg-sky-100 text-sky-700':'bg-emerald-100 text-emerald-700'}">${t.paymentMethod}</span></td>
       <td class="px-3 text-center">${statusBadge(t.status)}</td>
       <td class="px-3 text-right whitespace-nowrap">

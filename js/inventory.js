@@ -32,12 +32,12 @@ function bindInventory(){
 function invStok(){
   const sid=workingStore();
   const rows=DB.products.map(p=>{ const st=getStock(p.id,sid); const stt=stockStatus(st.qty,st.reorder);
-    return `<tr class="border-b hover:bg-slate-50"><td class="py-2.5 px-3"><div class="flex items-center gap-2"><span class="text-lg">${CAT_ICON[p.category]}</span><div><div class="font-medium text-slate-800">${esc(p.name)}</div><div class="text-xs text-slate-400">${esc(p.sku)} · ${esc(p.barcode)}</div></div></div></td>
+    return `<tr class="border-b hover:bg-slate-50"><td class="py-2.5 px-3"><div class="flex items-center gap-2"><span class="text-lg">${CAT_ICON[p.category]}</span><div><div class="font-medium text-slate-800">${esc(p.name)}</div><div class="text-xs text-slate-400 font-mono">${esc(p.sku)} · ${esc(p.barcode)}</div></div></div></td>
     <td class="px-3 text-slate-600">${esc(p.category)}</td>
-    <td class="px-3 text-right font-semibold">${st.qty}</td>
-    <td class="px-3 text-right text-slate-500">${st.reorder}</td>
+    <td class="px-3 text-right font-semibold font-mono">${st.qty}</td>
+    <td class="px-3 text-right text-slate-500 font-mono">${st.reorder}</td>
     <td class="px-3 text-center">${statusBadge(stt)}</td>
-    <td class="px-3 text-right">${idr(st.qty*p.price)}</td></tr>`; }).join('');
+    <td class="px-3 text-right font-mono">${idr(st.qty*p.price)}</td></tr>`; }).join('');
   const totalRetail = DB.products.reduce((a,p)=>a+getStock(p.id,sid).qty*p.price,0);
   const totalCost = DB.products.reduce((a,p)=>a+getStock(p.id,sid).qty*p.cost,0);
   const low = DB.products.filter(p=>{ const st=getStock(p.id,sid); return st.qty<=st.reorder; }).length;
@@ -56,7 +56,7 @@ function bindInvStok(){
   const s=document.getElementById('stok-search'); if(s) s.addEventListener('input',e=>{
     const q=e.target.value.toLowerCase(); const sid=workingStore();
     const rows=DB.products.filter(p=>p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.barcode.includes(q)).map(p=>{ const st=getStock(p.id,sid); const stt=stockStatus(st.qty,st.reorder);
-      return `<tr class="border-b hover:bg-slate-50"><td class="py-2.5 px-3"><div class="flex items-center gap-2"><span class="text-lg">${CAT_ICON[p.category]}</span><div><div class="font-medium text-slate-800">${esc(p.name)}</div><div class="text-xs text-slate-400">${esc(p.sku)} · ${esc(p.barcode)}</div></div></div></td><td class="px-3 text-slate-600">${esc(p.category)}</td><td class="px-3 text-right font-semibold">${st.qty}</td><td class="px-3 text-right text-slate-500">${st.reorder}</td><td class="px-3 text-center">${statusBadge(stt)}</td><td class="px-3 text-right">${idr(st.qty*p.price)}</td></tr>`; }).join('');
+      return `<tr class="border-b hover:bg-slate-50"><td class="py-2.5 px-3"><div class="flex items-center gap-2"><span class="text-lg">${CAT_ICON[p.category]}</span><div><div class="font-medium text-slate-800">${esc(p.name)}</div><div class="text-xs text-slate-400 font-mono">${esc(p.sku)} · ${esc(p.barcode)}</div></div></div></td><td class="px-3 text-slate-600">${esc(p.category)}</td><td class="px-3 text-right font-semibold font-mono">${st.qty}</td><td class="px-3 text-right text-slate-500 font-mono">${st.reorder}</td><td class="px-3 text-center">${statusBadge(stt)}</td><td class="px-3 text-right font-mono">${idr(st.qty*p.price)}</td></tr>`; }).join('');
     document.getElementById('stok-rows').innerHTML=rows;
   });
 }
@@ -187,7 +187,7 @@ function invMutasi(){
     const tot=m.items.reduce((a,b)=>a+Math.abs(b.qty),0);
     const from = m.type==='RECEIPT'? m.fromLabel : shortStore(m.fromStore);
     const to = m.toStore? shortStore(m.toStore) : '-';
-    return `<tr class="border-b hover:bg-slate-50"><td class="py-2 px-3 font-mono text-xs">${esc(m.bonNo)}</td><td class="px-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${m.type==='RECEIPT'?'bg-emerald-100 text-emerald-700':m.type==='TRANSFER'?'bg-sky-100 text-sky-700':'bg-amber-100 text-amber-700'}">${m.type}</span></td><td class="px-3 text-xs text-slate-500">${dtstr(m.date)}</td><td class="px-3 text-sm">${esc(from)}</td><td class="px-3 text-sm">${esc(to)}</td><td class="px-3 text-right text-sm">${tot}</td><td class="px-3 text-center">${statusBadge(m.status)}</td><td class="px-3 text-right"><button data-bon="${m.id}" class="text-brand-700 hover:underline text-sm">View Bon</button></td></tr>`;
+    return `<tr class="border-b hover:bg-slate-50"><td class="py-2 px-3 font-mono text-xs">${esc(m.bonNo)}</td><td class="px-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${m.type==='RECEIPT'?'bg-emerald-100 text-emerald-700':m.type==='TRANSFER'?'bg-sky-100 text-sky-700':'bg-amber-100 text-amber-700'}">${m.type}</span></td><td class="px-3 text-xs text-slate-500 font-mono">${dtstr(m.date)}</td><td class="px-3 text-sm">${esc(from)}</td><td class="px-3 text-sm">${esc(to)}</td><td class="px-3 text-right text-sm font-mono">${tot}</td><td class="px-3 text-center">${statusBadge(m.status)}</td><td class="px-3 text-right"><button data-bon="${m.id}" class="text-brand-700 hover:underline text-sm">View Bon</button></td></tr>`;
   }).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No stock movements yet.</td></tr>';
   return card('Stock Movement History','',`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-slate-500 border-b"><th class="py-2 px-3">Bon No</th><th class="px-3">Type</th><th class="px-3">Date</th><th class="px-3">From</th><th class="px-3">To</th><th class="px-3 text-right">Qty</th><th class="px-3 text-center">Status</th><th class="px-3"></th></tr></thead><tbody>${rows}</tbody></table></div>`);
 }
